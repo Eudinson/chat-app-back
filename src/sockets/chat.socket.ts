@@ -2,6 +2,7 @@ import type { Server, Socket } from "socket.io";
 
 type MessageType = {
   id: string;
+  from: string
   messages: string;
 }
 

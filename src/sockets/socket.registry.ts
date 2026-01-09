@@ -6,9 +6,15 @@ type UsersType = {
     name: string;
 }
 
+type NotificationType = {
+    id: string;
+    message: string;
+}
+
 type UsersListType = UsersType[];
 
 let users: UsersListType = [];
+
 
 const registerSockets = (io: Server) => {
 
@@ -24,7 +30,18 @@ const registerSockets = (io: Server) => {
             }
 
             users.push(user);
+
             io.emit('all-users', users);
+
+            const userName = users.find(u => u.id === socket.id)?.name;
+
+            const notification: NotificationType = {
+                id: socket.id,
+                message: `${userName} has joined the chat`
+            }
+
+            socket.broadcast.emit('notification', notification);
+
             console.log('New user connected:', users);
         });
 
@@ -33,9 +50,10 @@ const registerSockets = (io: Server) => {
         chatSocket(socket, io);
 
         socket.on('disconnect', () => {
-            
+
             console.log(`Client disconnected: ${socket.id}`);
 
+            const user = users.find(u => u.id === socket.id);
             users = users.filter(user => user.id !== socket.id);
             io.emit('all-users', users);
 
